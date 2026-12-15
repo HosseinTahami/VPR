@@ -7,16 +7,17 @@
 
 ## Setup
 
-```bash
-conda create -n vpr-project python=3.11
-conda activate vpr-project
-python -m pip install --upgrade pip
-python -m pip install -e .
-```
+- It was tested with Python 3.12 on Linux (Ubuntu - RTX 4060 GPU, CUDA 13.2)
+- **uv** is the selected virtual environment manager. ([uv](https://docs.astral.sh/uv/))
 
-The dependencies are declared in [`pyproject.toml`](./pyproject.toml). In
-Google Colab, select a GPU runtime and follow
-[`Colab_examples.ipynb`](./Colab_examples.ipynb).
+```zsh
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+`requirements.txt` lists the dependencies with minimum or cap versions. In Google Colab, select a GPU runtime and follow [`Colab_examples.ipynb`](./Colab_examples.ipynb).
+
+- Run all the scripts from the root of the repository.
 
 ## Data
 

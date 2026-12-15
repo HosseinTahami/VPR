@@ -40,7 +40,7 @@ for img in train_images:
 
 """
 Counts the places with fewer than 4 photos. 
-These are the ones the starter drops.
+These are the ones which are removed from the training.
 """
 small_places = 0
 for place_id, count in photos_per_place.items():
@@ -83,6 +83,10 @@ def count_queries_without_positive(database_paths, query_paths):
         return_distance=False
     )
 
+
+    """
+        Count Queries without any correct answer
+    """
     count = 0
     for neighbours in found:          
         if len(neighbours) == 0:

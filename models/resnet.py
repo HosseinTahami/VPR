@@ -34,6 +34,13 @@ class ResNetDescriptor(torch.nn.Module):
         self.backbone_name = backbone_name
         self.backbone = resnet
         self.aggregation = aggregation
+
+        """
+        GeM power p: 
+
+            learned during training. (3.0 is the starting value from the GeM paper)
+        """
+        self.GeM_p = torch.nn.Parameter(torch.tensor(3.0))
         for parameter in self.backbone.parameters():
             parameter.requires_grad_(backbone_training == "full")
 
@@ -44,9 +51,42 @@ class ResNetDescriptor(torch.nn.Module):
 
     def extract_features(self, images):
         """Return the required spatial feature map from the ResNet backbone."""
-        raise NotImplementedError(
-            "Implement the required ResNet truncation and return its feature map."
-        )
+        # raise NotImplementedError(
+        #     "Implement the required ResNet truncation and return its feature map."
+        # )
+
+        """
+            conv1 --> conv1 + bn1 + relu + maxpool
+            |
+            |--> 56x56 * 64
+        """
+        x1_1 = self.backbone.conv1(images)
+        x1_2 = self.backbone.bn1(x1_1)
+        x1_3 = self.backbone.relu(x1_2)
+        x1_4 = self.backbone.maxpool(x1_3)
+
+        """
+            conv2
+            |
+            |--> 56x56 * 64
+        """
+        x2 = self.backbone.layer1(x1_4)
+
+        """
+            conv3
+            |
+            |--> 28x28 * 128
+        """
+        x3 = self.backbone.layer2(x2)
+
+        """
+            conv4
+            |
+            |--> 7x7 * 512
+        """
+        x4 = self.backbone.layer3(x3)
+
+        return x4
 
     def pool_features(self, features):
         """Aggregate a spatial feature map into one vector per image."""
@@ -54,9 +94,20 @@ class ResNetDescriptor(torch.nn.Module):
             return F.adaptive_avg_pool2d(features, 1)
         return self.gem_pool(features)
 
-    def gem_pool(self, features):
-        """TODO: implement GeM pooling and return shape [batch, channels, 1, 1]."""
-        raise NotImplementedError("Students should implement GeM pooling.")
+    def gem_pool(self, features, eps=1e-6):
+        # """TODO: implement GeM pooling and return shape [batch, channels, 1, 1]."""
+        # raise NotImplementedError("Students should implement GeM pooling.")
+
+        """
+            Generalize Mean Pooling:
+                [batch_size, C, H, W] ---> [batch_size, C, 1, 1]
+        """
+        x = features.float().clamp(min=eps)
+        x = x.pow(self.GeM_p)
+        x = x.mean(dim=(2, 3), keepdim=True)
+        x = x.pow(1.0 / self.GeM_p)
+
+        return x
 
     def train(self, mode=True):
         super().train(mode)

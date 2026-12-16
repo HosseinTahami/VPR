@@ -5,6 +5,9 @@ import torch.nn.functional as F
 from torchvision import models
 
 
+from models.netvlad import NetVLAD
+
+
 class ResNetDescriptor(torch.nn.Module):
     def __init__(
         self,
@@ -16,7 +19,7 @@ class ResNetDescriptor(torch.nn.Module):
         super().__init__()
         if backbone_training not in {"frozen", "full"}:
             raise ValueError(f"Unsupported backbone training mode: {backbone_training}")
-        if aggregation not in {"gem", "avg"}:
+        if aggregation not in {"gem", "avg", "netvlad"}:
             raise ValueError(f"Unsupported aggregation: {aggregation}")
 
         if backbone_name == "resnet50":
@@ -41,6 +44,15 @@ class ResNetDescriptor(torch.nn.Module):
             learned during training. (3.0 is the starting value from the GeM paper)
         """
         self.GeM_p = torch.nn.Parameter(torch.tensor(3.0))
+
+        if aggregation == "netvlad":
+            
+            self.aggregator = NetVLAD(
+                num_clusters=64, dim=self.output_dim
+            )
+
+            self.output_dim = 64 * self.output_dim
+
         for parameter in self.backbone.parameters():
             parameter.requires_grad_(backbone_training == "full")
 
@@ -90,9 +102,15 @@ class ResNetDescriptor(torch.nn.Module):
 
     def pool_features(self, features):
         """Aggregate a spatial feature map into one vector per image."""
+        
         if self.aggregation == "avg":
             return F.adaptive_avg_pool2d(features, 1)
-        return self.gem_pool(features)
+
+        if self.aggregation == "gem":
+            return self.gem_pool(features)
+
+        # NetVLAD
+        return self.aggregator(features)
 
     def gem_pool(self, features, eps=1e-6):
         # """TODO: implement GeM pooling and return shape [batch, channels, 1, 1]."""

@@ -43,7 +43,10 @@ class ResNetDescriptor(torch.nn.Module):
 
             learned during training. (3.0 is the starting value from the GeM paper)
         """
-        self.GeM_p = torch.nn.Parameter(torch.tensor(3.0))
+        if aggregation == "gem":
+            self.GeM_p = torch.nn.Parameter(
+                torch.tensor(3.0)
+            )
 
         if aggregation == "netvlad":
             

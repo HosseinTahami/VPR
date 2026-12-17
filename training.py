@@ -92,7 +92,8 @@ def train(args, device):
     )
 
     model = ResNetDescriptor(
-        "gem",
+        # "gem",
+        aggregation=args.aggregation,
         pretrained=args.resume is None,
         backbone_training=args.backbone_training,
         backbone_name=args.backbone,
@@ -114,6 +115,8 @@ def train(args, device):
             raise ValueError("Resume checkpoint architecture does not match --backbone.")
         if checkpoint.get("similarity_margin") != args.similarity_margin:
             raise ValueError("Resume checkpoint similarity margin does not match --similarity-margin.")
+        if checkpoint.get("aggregation") != args.aggregation:
+            raise ValueError("Resume checkpoint agregation does not mach --aggregation.")
         saved_config = checkpoint.get("training_config")
         if saved_config is not None:
             current_config = {

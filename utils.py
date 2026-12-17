@@ -66,7 +66,7 @@ def contrastive_loss(descriptors, labels, margin=0.5):
 
     positive_loss = (1 - positive_similarities).mean()
     negative_loss = (negative_similarities - margin).clamp(min=0).mean()
-    
+
     return positive_loss + negative_loss
 
 
@@ -82,6 +82,7 @@ def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):
         "seed": args.seed,
         "backbone_training": args.backbone_training,
         "backbone": args.backbone,
+        "aggregation": args.aggregation,
         "similarity_margin": args.similarity_margin,
         "training_split_hash": getattr(args, "training_split_hash", None),
         "training_config": {

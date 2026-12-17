@@ -9,6 +9,16 @@ from models.netvlad import NetVLAD
 from models.salad import SALAD
 
 class ResNetDescriptor(torch.nn.Module):
+
+
+    FINETUNE = {
+     
+        "frozen": [],
+        "conv4": ["layer3"],
+        "conv3,conv4": ["layer2", "layer3"],
+        "full": ["conv1", "bn1", "layer1", "layer2", "layer3"],
+    }
+
     def __init__(
         self,
         aggregation="gem",
@@ -17,8 +27,11 @@ class ResNetDescriptor(torch.nn.Module):
         backbone_name="resnet50",
     ):
         super().__init__()
-        if backbone_training not in {"frozen", "full"}:
+        
+        # if backbone_training not in {"frozen", "full"}:
+        if backbone_training not in self.FINETUNE:
             raise ValueError(f"Unsupported backbone training mode: {backbone_training}")
+        
         if aggregation not in {"gem", "avg", "netvlad", "salad"}:
             raise ValueError(f"Unsupported aggregation: {aggregation}")
 
@@ -60,10 +73,14 @@ class ResNetDescriptor(torch.nn.Module):
         if aggregation == "salad":
             self.aggregator = SALAD(dim=self.output_dim)
             self.output_dim = 64 * 128 + 256
-            
 
-        for parameter in self.backbone.parameters():
-            parameter.requires_grad_(backbone_training == "full")
+
+        # for parameter in self.backbone.parameters():
+        #     parameter.requires_grad_(backbone_training == "full")
+        for block_name, block in self.backbone.named_children():
+            trainable = block_name in self.FINETUNE[backbone_training]
+            for parameter in block.parameters():
+                parameter.requires_grad_(trainable)
 
     def forward(self, images):
         features = self.extract_features(images)

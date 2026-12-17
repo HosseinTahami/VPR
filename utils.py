@@ -20,7 +20,7 @@ def seed_everything(seed):
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
 
-def contrastive_loss(descriptors, labels, margin=0.5):
+def contrastive_loss(descriptors, labels, margin=0.5, epsilon=0.1):
     # """TODO: implement the project's contrastive objective and return a scalar loss."""
     # raise NotImplementedError(
     #     "Students should implement the contrastive loss using descriptors, labels, and margin."
@@ -58,26 +58,28 @@ def contrastive_loss(descriptors, labels, margin=0.5):
         len(labels), dtype=torch.bool, device=labels.device
     )
 
-    # Same Place pairs
-    # positive_similarities = sim[same & ~itself]   
 
-    # Different Place Pairs
-    # negative_similarities = sim[~same]
 
     positive = same & ~itself
     negative = ~same
 
    
-    hardest_pos = sim.masked_fill(~positive, 2.0).min(dim=1).values
-    hardest_neg = sim.masked_fill(~negative, -2.0).max(dim=1).values  
+    hardest_pos = sim.masked_fill(~positive, 2.0).min(dim=1, keepdim=True).values
+    hardest_neg = sim.masked_fill(~negative, -2.0).max(dim=1, keepdim=True).values  
 
-    # positive_loss = (1 - positive_similarities).mean()
-    # negative_loss = (negative_similarities - margin).clamp(min=0).mean()
+    # Keep only the informative pairs
+    hard_positive = positive & (sim - epsilon < hardest_neg)
+    hard_negative = negative & (sim + epsilon > hardest_pos)
 
-    # return positive_loss + negative_loss
+    positive_losses = 1 - sim[hard_positive]
+    negative_losses = (sim[hard_negative] - margin).clamp(min=0)
 
-    loss = (1 - hardest_pos) + (hardest_neg - margin).clamp(min=0)
-    return loss.mean()
+    # Average each group; if a group is empty, it adds 0
+    positive_loss = positive_losses.mean() if positive_losses.numel() > 0 else sim.sum() * 0
+    negative_loss = negative_losses.mean() if negative_losses.numel() > 0 else sim.sum() * 0
+
+    total_loss = positive_loss + negative_loss
+    return total_loss
 
 
 def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):

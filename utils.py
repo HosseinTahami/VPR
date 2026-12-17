@@ -59,15 +59,25 @@ def contrastive_loss(descriptors, labels, margin=0.5):
     )
 
     # Same Place pairs
-    positive_similarities = sim[same & ~itself]   
+    # positive_similarities = sim[same & ~itself]   
 
     # Different Place Pairs
-    negative_similarities = sim[~same]  
+    # negative_similarities = sim[~same]
 
-    positive_loss = (1 - positive_similarities).mean()
-    negative_loss = (negative_similarities - margin).clamp(min=0).mean()
+    positive = same & ~itself
+    negative = ~same
 
-    return positive_loss + negative_loss
+   
+    hardest_pos = sim.masked_fill(~positive, 2.0).min(dim=1).values
+    hardest_neg = sim.masked_fill(~negative, -2.0).max(dim=1).values  
+
+    # positive_loss = (1 - positive_similarities).mean()
+    # negative_loss = (negative_similarities - margin).clamp(min=0).mean()
+
+    # return positive_loss + negative_loss
+
+    loss = (1 - hardest_pos) + (hardest_neg - margin).clamp(min=0)
+    return loss.mean()
 
 
 def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):

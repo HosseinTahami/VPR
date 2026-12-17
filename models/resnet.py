@@ -6,7 +6,7 @@ from torchvision import models
 
 
 from models.netvlad import NetVLAD
-
+from models.salad import SALAD
 
 class ResNetDescriptor(torch.nn.Module):
     def __init__(
@@ -19,7 +19,7 @@ class ResNetDescriptor(torch.nn.Module):
         super().__init__()
         if backbone_training not in {"frozen", "full"}:
             raise ValueError(f"Unsupported backbone training mode: {backbone_training}")
-        if aggregation not in {"gem", "avg", "netvlad"}:
+        if aggregation not in {"gem", "avg", "netvlad", "salad"}:
             raise ValueError(f"Unsupported aggregation: {aggregation}")
 
         if backbone_name == "resnet50":
@@ -55,6 +55,12 @@ class ResNetDescriptor(torch.nn.Module):
             )
 
             self.output_dim = 64 * self.output_dim
+
+        # SALAD: 64 clusters x 128 numbers + a 256-number global vector
+        if aggregation == "salad":
+            self.aggregator = SALAD(dim=self.output_dim)
+            self.output_dim = 64 * 128 + 256
+            
 
         for parameter in self.backbone.parameters():
             parameter.requires_grad_(backbone_training == "full")

@@ -4,7 +4,7 @@ import random
 
 import numpy as np
 import torch
-
+from torch.nn import functional as F
 
 def seed_everything(seed):
     """Set seed for reproducibility across common Python ML libraries."""
@@ -21,10 +21,53 @@ def seed_everything(seed):
     torch.backends.cudnn.benchmark = False
 
 def contrastive_loss(descriptors, labels, margin=0.5):
-    """TODO: implement the project's contrastive objective and return a scalar loss."""
-    raise NotImplementedError(
-        "Students should implement the contrastive loss using descriptors, labels, and margin."
+    # """TODO: implement the project's contrastive objective and return a scalar loss."""
+    # raise NotImplementedError(
+    #     "Students should implement the contrastive loss using descriptors, labels, and margin."
+    # )
+
+    """
+        Contrastive Loss:
+
+            - Same Place: loss = 1 - similarity
+            
+            - Different Place: loss = max(0, similarity - margin)
+    """
+    
+    descriptors = F.normalize(
+        descriptors.float(), dim=1
+    )    
+
+    # Similarity of each photo with all photos [N, N]
+    sim = descriptors @ descriptors.T                 
+
+    """
+    [N, N] --> [N, 1]
+    [N, N] --> [1, N]
+
+    Compare Every Label with Every Label
+
+    same[i,j] = True if photo i and photo j are the same palce
+    """
+    same = (labels[:, None] == labels[None, :])
+
+    """
+        Diagonal [N x N], True only on the Diagonal
+    """
+    itself = torch.eye(
+        len(labels), dtype=torch.bool, device=labels.device
     )
+
+    # Same Place pairs
+    positive_similarities = sim[same & ~itself]   
+
+    # Different Place Pairs
+    negative_similarities = sim[~same]  
+
+    positive_loss = (1 - positive_similarities).mean()
+    negative_loss = (negative_similarities - margin).clamp(min=0).mean()
+    
+    return positive_loss + negative_loss
 
 
 def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):

@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 from torch.nn import functional as F
 
+import math
 
 class NetVLAD(nn.Module):
     """
@@ -24,6 +25,28 @@ class NetVLAD(nn.Module):
                 Each cluser has one center, represented with a 256 length vector
         """
         self.centers = nn.Parameter(torch.randn(num_clusters, dim) * 0.1)
+
+    def kmeans_init(self, centers, patches):
+
+        """
+            centers: 64 centers --> [64, 256]
+            patches: [#Training Patches, 256]
+        """
+
+        centers_norm = F.normalize(centers, dim=1)
+
+        sim = patches @  centers_norm.T
+        scores = sim.sort(dim=1, descending=True).values
+
+        first = scores[:, 0]
+        second = scores[:, 1]
+        gap = ( first - second ).mean()   
+        a = math.log(100) / gap
+
+        with torch.no_grad():                        
+            self.centers.copy_(centers)
+            self.assign.weight.copy_(a * centers_norm)
+            self.assign.bias.zero_()
 
     def forward(self, patches):
 

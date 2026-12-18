@@ -7,9 +7,13 @@ import random
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
+from torch.nn import functional as F
+
+from sklearn.cluster import KMeans
 
 from datasets.train_dataset import PlaceDataset, group_gsv_images
 from datasets.transforms import make_transform
+from datasets.test_dataset import PathDataset
 from evaluation import validation_recall
 from models import ResNetDescriptor
 from utils import contrastive_loss, save_checkpoint
@@ -32,6 +36,42 @@ def _write_history(path, data):
     temporary_path = path.with_suffix(".tmp")
     temporary_path.write_text(json.dumps(data, indent=2) + "\n")
     temporary_path.replace(path)
+
+
+def kmeans_init_netvlad(model, places, training_ids, device, args,
+                             num_images=1000, patches_per_image=50):
+
+    
+    r = random.Random(args.seed)
+    chosen_places = r.sample(training_ids, num_images)
+    paths = [r.choice(places[place_id]) for place_id in chosen_places]
+
+    loader = DataLoader(
+        PathDataset(paths, make_transform()),
+        batch_size=args.eval_batch_size,
+        num_workers=args.num_workers
+    )
+
+    patches = []
+    model.eval()
+    with torch.no_grad():
+        for images, _ in loader:
+            features = model.extract_features(images.to(device))         
+            x = F.normalize(features.flatten(2).transpose(1, 2), dim=2)   
+            keep = torch.randperm(x.shape[1])[:patches_per_image]          
+            patches.append(x[:, keep].reshape(-1, x.shape[2]).cpu())
+
+    patches = torch.cat(patches)                                            
+
+    kmeans = KMeans(
+        n_clusters=64, n_init=1, random_state=args.seed
+    ).fit(patches.numpy())
+
+
+    centers = torch.from_numpy(kmeans.cluster_centers_).float()
+    model.aggregator.kmeans_init(centers.to(device), patches.to(device))
+    print(f"NetVLAD centers was initilized by K-Means | #Patches: {len(patches)} from #Training Photos:{num_images} training photos")
+
 
 
 def train(args, device):
@@ -76,11 +116,13 @@ def train(args, device):
         f"GSV-XS split: {len(training_ids)} train places, "
         f"{len(validation_ids)} validation places; split seed={args.seed}"
     )
+
     training_dataset = PlaceDataset(
         {place_id: places[place_id] for place_id in training_ids},
         make_transform(training=True),
         args.images_per_place,
     )
+
     training_loader = DataLoader(
         training_dataset,
         batch_size=args.batch_size,
@@ -98,12 +140,17 @@ def train(args, device):
         backbone_training=args.backbone_training,
         backbone_name=args.backbone,
     ).to(device)
+
+    if args.aggregation == "netvlad" and args.resume is None:
+        kmeans_init_netvlad(model, places, training_ids, device, args)
+
     optimizer = torch.optim.SGD(
         (parameter for parameter in model.parameters() if parameter.requires_grad),
         lr=args.learning_rate,
         momentum=0.9,
         weight_decay=args.weight_decay,
     )
+
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     start_epoch, best_recall = 1, -1.0
     checkpoint = None

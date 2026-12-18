@@ -32,24 +32,28 @@ def contrastive_loss(descriptors, labels, margin=0.5, epsilon=0.1):
             - Same Place: loss = 1 - similarity
             
             - Different Place: loss = max(0, similarity - margin)
+
+            similarity = 1 --> Identical Direction
+            similarity = 0 --> Unrelated
     """
     
     descriptors = F.normalize(
         descriptors.float(), dim=1
     )    
 
-    # Similarity of each photo with all photos [N, N]
+    # Similarity of each photo with all photos --> [N, N]
     sim = descriptors @ descriptors.T                 
 
     """
-    [N, N] --> [N, 1]
-    [N, N] --> [1, N]
+        [N, N] --> [N, 1]
+        [N, N] --> [1, N]
 
-    Compare Every Label with Every Label
+        Compare Every Label with Every Label
 
-    same[i,j] = True if photo i and photo j are the same palce
+        same[i,j] = True if photo i and photo j are the same palce
     """
     same = (labels[:, None] == labels[None, :])
+
 
     """
         Diagonal [N x N], True only on the Diagonal
@@ -63,18 +67,31 @@ def contrastive_loss(descriptors, labels, margin=0.5, epsilon=0.1):
     positive = same & ~itself
     negative = ~same
 
-   
+
+    """
+        - Weakest Positive: 
+            Least Similar Same Place Photo
+       
+        - Strongest Negative: 
+            Most Similar Non Same Place Photo
+    """
     hardest_pos = sim.masked_fill(~positive, 2.0).min(dim=1, keepdim=True).values
     hardest_neg = sim.masked_fill(~negative, -2.0).max(dim=1, keepdim=True).values  
 
-    # Keep only the informative pairs
+
+    """
+        Keep Middle Cases:
+
+            - Sim + eps > Strongest Positive
+
+            - Sim - eps < Strongest Negative
+    """
     hard_positive = positive & (sim - epsilon < hardest_neg)
     hard_negative = negative & (sim + epsilon > hardest_pos)
 
     positive_losses = 1 - sim[hard_positive]
     negative_losses = (sim[hard_negative] - margin).clamp(min=0)
 
-    # Average each group; if a group is empty, it adds 0
     positive_loss = positive_losses.mean() if positive_losses.numel() > 0 else sim.sum() * 0
     negative_loss = negative_losses.mean() if negative_losses.numel() > 0 else sim.sum() * 0
 

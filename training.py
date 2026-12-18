@@ -4,6 +4,9 @@ import hashlib
 import json
 import random
 
+from tqdm import tqdm
+from itertools import islice
+
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -215,7 +218,12 @@ def train(args, device):
             if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
                 module.eval()
         loss_total, steps = 0.0, 0
-        for images, labels in training_loader:
+        
+        progress = tqdm(islice(training_loader, args.steps_per_epoch),
+                        total=min(len(training_loader), args.steps_per_epoch),
+                        desc=f"Epoch {epoch}/{args.epochs}")
+        
+        for images, labels in progress:
             images = images.flatten(0, 1).to(device, non_blocking=True)
             labels = labels.flatten().to(device, non_blocking=True)
             optimizer.zero_grad(set_to_none=True)
@@ -230,10 +238,10 @@ def train(args, device):
             scaler.step(optimizer)
             scaler.update()
             loss_total += loss.item()
+            progress.set_postfix(loss=f"{loss.item():.4f}")
             steps += 1
-            if steps >= args.steps_per_epoch:
-                break
 
+        progress.close()
         if steps == 0:
             raise RuntimeError("The training data loader produced no batches.")
         val_recalls = validation_recall(model, places, validation_ids, device, args)

@@ -10,6 +10,10 @@ from datasets.transforms import make_transform
 
 
 class PathDataset(Dataset):
+
+    """
+        Each item is one place
+    """
     def __init__(self, paths, transform=None):
         self.paths = list(paths)
         self.transform = transform or make_transform()
@@ -23,6 +27,13 @@ class PathDataset(Dataset):
 
 
 def coordinates_from_paths(paths):
+    """
+    
+    Return [Number_of_images, 2]
+
+        Reads --> 1. Easting  2. Northing
+    
+    """
     coordinates = []
     for path in paths:
         fields = Path(path).name.split("@")
@@ -36,6 +47,10 @@ def coordinates_from_paths(paths):
 
 
 def benchmark_sets(data_root):
+
+    """
+        Name of the testing datasets
+    """
     root = Path(data_root)
     svox_root = root / "svox/images/test"
     return [

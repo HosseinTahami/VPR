@@ -147,8 +147,35 @@ def train(args, device):
     if args.aggregation == "netvlad" and args.resume is None:
         kmeans_init_netvlad(model, places, training_ids, device, args)
 
+    # optimizer = torch.optim.SGD(
+    #     (parameter for parameter in model.parameters() if parameter.requires_grad),
+    #     lr=args.learning_rate,
+    #     momentum=0.9,
+    #     weight_decay=args.weight_decay,
+    # )
+
+    aggregator_learning_rate = args.aggregator_learning_rate
+    if aggregator_learning_rate is None:
+        aggregator_learning_rate = args.learning_rate 
+
+    backbone_parameters = []
+    aggregator_parameters = []
+    for name, parameter in model.named_parameters():
+
+        # Skiis fronzen weights
+        if not parameter.requires_grad:
+            continue
+        if name.startswith("aggregator."):
+            aggregator_parameters.append(parameter)
+        else:
+            backbone_parameters.append(parameter)
+
+    parameter_groups = [{"params": backbone_parameters, "lr": args.learning_rate}]
+    if aggregator_parameters:
+        parameter_groups.append({"params": aggregator_parameters, "lr": aggregator_learning_rate})
+
     optimizer = torch.optim.SGD(
-        (parameter for parameter in model.parameters() if parameter.requires_grad),
+        parameter_groups,
         lr=args.learning_rate,
         momentum=0.9,
         weight_decay=args.weight_decay,
@@ -176,6 +203,7 @@ def train(args, device):
                 "val_fraction": args.val_fraction,
                 "steps_per_epoch": args.steps_per_epoch,
                 "learning_rate": args.learning_rate,
+                "aggregator_learning_rate": args.aggregator_learning_rate,
                 "weight_decay": args.weight_decay,
                 "seed": args.seed,
             }
@@ -296,6 +324,7 @@ def train(args, device):
                     "batch_size_places": args.batch_size,
                     "images_per_place": args.images_per_place,
                     "learning_rate": args.learning_rate,
+                    "aggregator_learning_rate": args.aggregator_learning_rate,
                     "weight_decay": args.weight_decay,
                     "seed": args.seed,
                 },

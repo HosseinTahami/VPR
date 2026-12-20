@@ -121,6 +121,7 @@ def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):
             "val_fraction": args.val_fraction,
             "steps_per_epoch": args.steps_per_epoch,
             "learning_rate": args.learning_rate,
+            "aggregator_learning_rate": args.aggregator_learning_rate,
             "weight_decay": args.weight_decay,
             "seed": args.seed,
         },

@@ -31,7 +31,8 @@ def parse_args(argv=None):
     parser.add_argument("--images-per-place", type=int, default=4)
     parser.add_argument("--min-images-per-place", type=int, default=4)
     parser.add_argument("--val-fraction", type=float, default=0.1)
-    parser.add_argument("--learning-rate", type=float, default=1e-4)
+    parser.add_argument("--learning-rate", type=float, default=1e-4, help="Learning Rate of the Backbone")
+    parser.add_argument("--aggregator-learning-rate", type=float, default=None, help="Learning Rate of the Aggregator")
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument(
         "--backbone-training",

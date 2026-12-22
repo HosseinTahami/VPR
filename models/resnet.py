@@ -38,11 +38,12 @@ class ResNetDescriptor(torch.nn.Module):
         if backbone_name == "resnet50":
             weights = models.ResNet50_Weights.IMAGENET1K_V2 if pretrained else None
             resnet = models.resnet50(weights=weights)
-            self.output_dim = 1024
+            self.output_dim = 1024  # Layer3 Output in ResNet50
+
         elif backbone_name == "resnet18":
             weights = models.ResNet18_Weights.DEFAULT if pretrained else None
             resnet = models.resnet18(weights=weights)
-            self.output_dim = 256
+            self.output_dim = 256   # Layer3 Output in ResNet18
         else:
             raise ValueError(f"Unsupported backbone: {backbone_name}")
 
@@ -83,6 +84,18 @@ class ResNetDescriptor(torch.nn.Module):
                 parameter.requires_grad_(trainable)
 
     def forward(self, images):
+
+        """
+            images: [batch_size=128, 3, 224, 224]
+
+            features: [batch_size, 256, 14, 14] 
+                --> 14x14=196 patch per image
+
+            descriptors: [batch_size, 256, 1, 1]
+                --> convert 196 patch of each photo to 1 descriptor
+            
+                .flatten --> [batch_size, 256]
+        """
         features = self.extract_features(images)
         descriptors = self.pool_features(features)
         return F.normalize(descriptors.flatten(1), p=2, dim=1)
@@ -154,6 +167,12 @@ class ResNetDescriptor(torch.nn.Module):
         return x
 
     def train(self, mode=True):
+        
+        """
+            During training, we don't want the BatchNormalization layers
+            use the mean and variance of the current batch, we want them
+            to use the saved statistics so we put them in eval mode.
+        """
         super().train(mode)
         for module in self.modules():
             if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):

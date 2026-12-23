@@ -39,8 +39,10 @@ for img in train_images:
     photos_per_city[city] += 1
 
 """
-Counts the places with fewer than 4 photos. 
-These are the ones which are removed from the training.
+    Counts the places with fewer than 4 photos. 
+    These are the ones which are removed from the training.
+
+    --min-images-per-place 4
 """
 small_places = 0
 for place_id, count in photos_per_place.items():

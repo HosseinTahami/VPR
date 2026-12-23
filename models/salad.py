@@ -136,12 +136,12 @@ class SALAD(nn.Module):
             torch.tensor(1.0)
         )
 
-    def forward(self, images):
+    def forward(self, features):
 
         """
             [batch_size, 256, 14, 14] --> [batch_size, 256, 196] --> [barch_size, 196, 256]
         """
-        x = images.float().flatten(2).transpose(1, 2)    
+        x = features.float().flatten(2).transpose(1, 2)    
 
 
         """
@@ -184,6 +184,8 @@ class SALAD(nn.Module):
             one 128-number vector per cluster
 
             [batch_size, 64, 196] @ [batch_size, 196, 128] = [batch_size, 64, 128]
+
+        Sum of weight x patch, per word
         """
         v = p @ f                            
 

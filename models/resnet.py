@@ -102,14 +102,19 @@ class ResNetDescriptor(torch.nn.Module):
 
     def extract_features(self, images):
         """Return the required spatial feature map from the ResNet backbone."""
-        # raise NotImplementedError(
-        #     "Implement the required ResNet truncation and return its feature map."
-        # )
+
 
         """
             conv1 --> conv1 + bn1 + relu + maxpool
-            |
-            |--> 56x56 * 64
+            
+            images:     [batch_size, 3, 224, 224]
+            conv1:      [batch_size, 64, 112, 112]
+            bn1, relu:  [batch_size, 64, 112, 112]
+            maxpool:    [batch_size, 64, 56, 56]
+            layer1:     [batch_size, 64, 56, 56]
+            layer2:     [batch_size, 128, 28, 28]
+            layer3:     [batch_size, 256, 14, 14] --> 196 patch with 256 numbers each 
+            
         """
         x1_1 = self.backbone.conv1(images)
         x1_2 = self.backbone.bn1(x1_1)
@@ -118,22 +123,16 @@ class ResNetDescriptor(torch.nn.Module):
 
         """
             conv2
-            |
-            |--> 56x56 * 64
         """
         x2 = self.backbone.layer1(x1_4)
 
         """
             conv3
-            |
-            |--> 28x28 * 128
         """
         x3 = self.backbone.layer2(x2)
 
         """
             conv4
-            |
-            |--> 7x7 * 512
         """
         x4 = self.backbone.layer3(x3)
 
@@ -152,8 +151,6 @@ class ResNetDescriptor(torch.nn.Module):
         return self.aggregator(features)
 
     def gem_pool(self, features, eps=1e-6):
-        # """TODO: implement GeM pooling and return shape [batch, channels, 1, 1]."""
-        # raise NotImplementedError("Students should implement GeM pooling.")
 
         """
             Generalize Mean Pooling:

@@ -24,7 +24,9 @@ class NetVLAD(nn.Module):
 
                 Each cluser has one center, represented with a 256 length vector
         """
-        self.centers = nn.Parameter(torch.randn(num_clusters, dim) * 0.1)
+        self.centers = nn.Parameter(
+            torch.randn(num_clusters, dim) * 0.1
+        )
 
     def kmeans_init(self, centers, patches):
 
@@ -48,13 +50,15 @@ class NetVLAD(nn.Module):
             self.assign.weight.copy_(a * centers_norm)
             self.assign.bias.zero_()
 
-    def forward(self, patches):
+    def forward(self, features):
 
         """
-            patches come from ResNet 18: [batch_size, 256, 14, 14]
+            features (grid 14x14) come from ResNet 18: 
+                
+                [batch_size, 256, 14, 14]
 
             
-            flatten(2): 
+            flatten(2): grid --> list of patches
                 
                 [batch_size, 256, 14, 14] ---> [batch_size, 256, 196]
 
@@ -62,7 +66,7 @@ class NetVLAD(nn.Module):
             transpose(1, 2): 
                 [batch_size, 256, 196] ---> [batch_size, 196, 256]
         """
-        x = patches.float().flatten(2).transpose(1, 2)
+        x = features.float().flatten(2).transpose(1, 2)
 
         """
             Every Patch Vector gets a length=1

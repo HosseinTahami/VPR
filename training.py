@@ -165,7 +165,7 @@ def train(args, device):
         # Skiis fronzen weights
         if not parameter.requires_grad:
             continue
-        if name.startswith("aggregator."):
+        if name.startswith("aggregator.") or name == "GeM_p":
             aggregator_parameters.append(parameter)
         else:
             backbone_parameters.append(parameter)

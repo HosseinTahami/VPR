@@ -1,0 +1,144 @@
+{
+  "ImageNet resnet18 + GAP": {
+    "SF-XS": {
+      "test": {
+        "R@1": 9.9,
+        "R@5": 20.4,
+        "R@10": 24.8,
+        "R@20": 30.8,
+        "queries": 1000,
+        "queries_without_positives": 34,
+        "positive_distance_threshold_m": 25.0
+      }
+    },
+    "Tokyo-XS": {
+      "test": {
+        "R@1": 25.71,
+        "R@5": 43.17,
+        "R@10": 54.6,
+        "R@20": 63.81,
+        "queries": 315,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      }
+    },
+    "SVOX": {
+      "snow": {
+        "R@1": 2.87,
+        "R@5": 6.67,
+        "R@10": 11.38,
+        "R@20": 16.55,
+        "queries": 870,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "rain": {
+        "R@1": 1.92,
+        "R@5": 7.15,
+        "R@10": 13.98,
+        "R@20": 20.7,
+        "queries": 937,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "sun": {
+        "R@1": 1.41,
+        "R@5": 4.92,
+        "R@10": 8.43,
+        "R@20": 13.11,
+        "queries": 854,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "night": {
+        "R@1": 0.12,
+        "R@5": 0.12,
+        "R@10": 0.97,
+        "R@20": 3.52,
+        "queries": 823,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "overcast": {
+        "R@1": 4.24,
+        "R@5": 9.29,
+        "R@10": 14.56,
+        "R@20": 22.94,
+        "queries": 872,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      }
+    }
+  },
+  "GSV-XS resnet18 + salad (conv3,conv4 backbone)": {
+    "SF-XS": {
+      "test": {
+        "R@1": 12.9,
+        "R@5": 24.4,
+        "R@10": 31.0,
+        "R@20": 36.7,
+        "queries": 1000,
+        "queries_without_positives": 34,
+        "positive_distance_threshold_m": 25.0
+      }
+    },
+    "Tokyo-XS": {
+      "test": {
+        "R@1": 19.68,
+        "R@5": 42.22,
+        "R@10": 53.97,
+        "R@20": 66.98,
+        "queries": 315,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      }
+    },
+    "SVOX": {
+      "snow": {
+        "R@1": 30.46,
+        "R@5": 50.0,
+        "R@10": 59.54,
+        "R@20": 66.67,
+        "queries": 870,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "rain": {
+        "R@1": 35.22,
+        "R@5": 55.6,
+        "R@10": 65.21,
+        "R@20": 72.47,
+        "queries": 937,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "sun": {
+        "R@1": 18.85,
+        "R@5": 38.76,
+        "R@10": 48.83,
+        "R@20": 58.2,
+        "queries": 854,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "night": {
+        "R@1": 2.31,
+        "R@5": 7.9,
+        "R@10": 12.27,
+        "R@20": 20.78,
+        "queries": 823,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      },
+      "overcast": {
+        "R@1": 38.42,
+        "R@5": 61.01,
+        "R@10": 69.61,
+        "R@20": 77.52,
+        "queries": 872,
+        "queries_without_positives": 0,
+        "positive_distance_threshold_m": 25.0
+      }
+    }
+  }
+}

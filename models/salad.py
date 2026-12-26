@@ -4,77 +4,35 @@ import torch.nn as nn
 
 
 def sinkhorn_assignment(scores, dustbin, iters):
-    
+
     """
         Share n=196 patches per each photo between m=64 clusters + 1 dustbin
-         
-           scores: 
 
             [batch_size, m=64, n=196] ---> returns [batch_size, m, n]
+
+        We work with logarithms, like the authors of SALAD, so very big or
+        very small scores can not break the numbers.
     """
 
     batch_size, m, n = scores.shape
 
+    # 64 cluster rows + 1 dustbin row: [batch_size, 65, 196]
+    dustbin_row = dustbin * torch.ones(batch_size, 1, n, device=scores.device)
+    table = torch.cat([scores.float(), dustbin_row], dim=1)
 
-    """
-    Every patch dustbin score:
-        
-        [batch_size, 1, 196]
-    """
-    dustbin_row = dustbin * torch.ones(batch_size, 1, n, device=scores.device) 
-
-
-    """
-    
-    64 cluster rows + dustbin row:
-
-        [batch_size, 64, 196] Concatenate [batch_size, 1, 196] ---> [batch_size, 65, 196]
-       
-    """
-    S = torch.cat([scores, dustbin_row], dim=1)                        
-
-
-
-    """
-    Subtract largest score in the photo from all the scores for each photo:
-        [batch_size, 65, 196] - [batch_size, 1, 1]
-
-    """
-    table = torch.exp(
-        S - S.amax(dim=(1, 2), keepdim=True)
-    )           
-
-
-    """
-            [1, 1, 1, ..., 1, 132]
-            <─ 64 clusters ─>  |__ dustbin
-    """
-
+    # Each cluster wants 1 patch in total, the dustbin wants the rest (132)
     row_target = torch.ones(batch_size, m + 1, 1, device=scores.device)
     row_target[:, -1] = n - m
 
-    
     for _ in range(iters):
 
-        """
-            [batch_size, 65, 196] --> [batch_size, 65, 1]
+        # The total of each row becomes its target
+        table = table - table.logsumexp(dim=2, keepdim=True) + row_target.log()
 
-            [batch_size, 65, 1] --> [batch_size, 65, 1]
-        """
-        row_totals = table.sum(dim=2, keepdim=True) + 1e-8      
-        table = table * (row_target / row_totals)               
+        # The total of each patch becomes 1
+        table = table - table.logsumexp(dim=1, keepdim=True)
 
-        
-        """
-            [batch_size, 65, 196] --> [batch_size, 1, 196]
-
-            [batch_size, 1, 196] --> [batch_size, 1, 196]
-        """
-        column_totals = table.sum(dim=1, keepdim=True) + 1e-8   
-        table = table / column_totals                          
-
-    return table[:, :m, :]                                              
-
+    return table.exp()[:, :m, :]
 
 
 class SALAD(nn.Module):

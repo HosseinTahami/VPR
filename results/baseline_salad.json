@@ -73,10 +73,10 @@
   "GSV-XS resnet18 + salad (conv3,conv4 backbone)": {
     "SF-XS": {
       "test": {
-        "R@1": 12.9,
-        "R@5": 24.4,
-        "R@10": 31.0,
-        "R@20": 36.7,
+        "R@1": 18.5,
+        "R@5": 33.4,
+        "R@10": 40.7,
+        "R@20": 48.3,
         "queries": 1000,
         "queries_without_positives": 34,
         "positive_distance_threshold_m": 25.0
@@ -84,10 +84,10 @@
     },
     "Tokyo-XS": {
       "test": {
-        "R@1": 19.68,
-        "R@5": 42.22,
-        "R@10": 53.97,
-        "R@20": 66.98,
+        "R@1": 29.21,
+        "R@5": 49.52,
+        "R@10": 60.32,
+        "R@20": 69.52,
         "queries": 315,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
@@ -95,46 +95,46 @@
     },
     "SVOX": {
       "snow": {
-        "R@1": 30.46,
-        "R@5": 50.0,
-        "R@10": 59.54,
-        "R@20": 66.67,
+        "R@1": 47.59,
+        "R@5": 71.72,
+        "R@10": 78.85,
+        "R@20": 86.09,
         "queries": 870,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "rain": {
-        "R@1": 35.22,
-        "R@5": 55.6,
-        "R@10": 65.21,
-        "R@20": 72.47,
+        "R@1": 46.74,
+        "R@5": 66.17,
+        "R@10": 75.24,
+        "R@20": 81.43,
         "queries": 937,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "sun": {
-        "R@1": 18.85,
-        "R@5": 38.76,
-        "R@10": 48.83,
-        "R@20": 58.2,
+        "R@1": 31.85,
+        "R@5": 51.99,
+        "R@10": 61.36,
+        "R@20": 68.5,
         "queries": 854,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "night": {
-        "R@1": 2.31,
-        "R@5": 7.9,
-        "R@10": 12.27,
-        "R@20": 20.78,
+        "R@1": 2.43,
+        "R@5": 7.29,
+        "R@10": 11.54,
+        "R@20": 19.32,
         "queries": 823,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "overcast": {
-        "R@1": 38.42,
-        "R@5": 61.01,
-        "R@10": 69.61,
-        "R@20": 77.52,
+        "R@1": 60.78,
+        "R@5": 81.88,
+        "R@10": 87.84,
+        "R@20": 91.74,
         "queries": 872,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0

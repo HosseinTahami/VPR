@@ -98,6 +98,8 @@ class SALAD(nn.Module):
             MLP: dim --> hidden --> cluster_dim
 
                 256 --> 512 --> 128
+
+            makes each patch smaller
         """
         self.cluster_features = nn.Sequential(
             nn.Linear(dim, hidden),
@@ -111,6 +113,7 @@ class SALAD(nn.Module):
             
                 256 --> 512 --> 64
         
+            Gives each patch its scores (64 scores each patch)
         """
         self.scores = nn.Sequential(
             nn.Linear(dim, hidden),
@@ -123,6 +126,8 @@ class SALAD(nn.Module):
             MLP: dim --> hidden --> token_dim
 
                 256 --> 512 --> 256
+
+            Summary of the whole photo
         """
         self.token_features = nn.Sequential(
             nn.Linear(dim, hidden),

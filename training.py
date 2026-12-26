@@ -181,6 +181,13 @@ def train(args, device):
         weight_decay=args.weight_decay,
     )
 
+    if args.optimizer == "adamw":
+        optimizer = torch.optim.AdamW(
+            [{"params": group["params"], "lr": group["lr"]} for group in optimizer.param_groups],
+            weight_decay=args.weight_decay,
+        )
+
+
     scaler = torch.amp.GradScaler("cuda", enabled=device.type == "cuda")
     start_epoch, best_recall = 1, -1.0
     checkpoint = None

@@ -21,11 +21,16 @@ def validation_r1(gallery, queries):
     return 100 * right / len(queries)
 
 
-def make_smaller(descriptors, pca, size):
+def make_smaller(descriptors, pca, size, whitening=False):
     average = torch.from_numpy(pca.mean_)
     directions = torch.from_numpy(pca.components_[:size])
 
     small = (descriptors - average) @ directions.T
+
+    if whitening:
+        strength = torch.from_numpy(pca.explained_variance_[:size])
+        small = small / strength.clamp(min=1e-10).sqrt()
+        
     return F.normalize(small, dim=1)
 
 
@@ -36,6 +41,9 @@ for name in ["netvlad", "salad"]:
     print(f"{name}, original: {validation_r1(gallery, queries):.2f}")
 
     for size in [128, 256, 512, 1024, 2048, 4096]:
-        small_gallery = make_smaller(gallery, pca, size)
-        small_queries = make_smaller(queries, pca, size)
-        print(f"{name}, {size} numbers: {validation_r1(small_gallery, small_queries):.2f}")
+        results = []
+        for whitening in [False, True]:
+            small_gallery = make_smaller(gallery, pca, size, whitening)
+            small_queries = make_smaller(queries, pca, size, whitening)
+            results.append(validation_r1(small_gallery, small_queries))
+        print(f"{name}, {size} numbers: PCA {results[0]:.2f}, with whitening {results[1]:.2f}")

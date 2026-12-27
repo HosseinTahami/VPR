@@ -1,15 +1,6 @@
 import numpy as np
-import torch
-
 import joblib
 from sklearn.decomposition import PCA
-
-device = torch.device("cuda")
-
-
-def load(name, part):
-    descriptors = np.load(f"artifacts/descriptors/{name}/{part}.npy")
-    return torch.from_numpy(descriptors).float()
 
 
 for name in ["netvlad", "salad"]:

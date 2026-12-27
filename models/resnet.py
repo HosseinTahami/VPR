@@ -25,6 +25,7 @@ class ResNetDescriptor(torch.nn.Module):
         pretrained=False,
         backbone_training="full",
         backbone_name="resnet50",
+        last_block="conv4",
     ):
         super().__init__()
         
@@ -46,6 +47,10 @@ class ResNetDescriptor(torch.nn.Module):
             self.output_dim = 256   # Layer3 Output in ResNet18
         else:
             raise ValueError(f"Unsupported backbone: {backbone_name}")
+
+        self.last_block = last_block
+        if last_block == "conv5":
+            self.output_dim = 2 * self.output_dim
 
         self.backbone_training = backbone_training
         self.backbone_name = backbone_name
@@ -135,6 +140,9 @@ class ResNetDescriptor(torch.nn.Module):
             conv4
         """
         x4 = self.backbone.layer3(x3)
+
+        if self.last_block == "conv5":
+            return self.backbone.layer4(x4)
 
         return x4
 

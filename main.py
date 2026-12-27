@@ -63,6 +63,7 @@ def main(argv=None):
                 pretrained=True,
                 backbone_training="frozen",
                 backbone_name=backbone_name,
+                last_block="conv5"
             ).to(device),
         )
     ]

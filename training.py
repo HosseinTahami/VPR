@@ -19,7 +19,7 @@ from datasets.transforms import make_transform
 from datasets.test_dataset import PathDataset
 from evaluation import validation_recall
 from models import ResNetDescriptor
-from utils import contrastive_loss, save_checkpoint
+from utils import contrastive_loss, save_checkpoint, standard_contrastive_loss
 
 
 def _restore_rng_state(checkpoint):
@@ -268,7 +268,11 @@ def train(args, device):
                 enabled=device.type == "cuda",
             ):
                 descriptors = model(images)
-            loss = contrastive_loss(descriptors, labels, args.similarity_margin)
+
+            if args.loss == "standard":
+                loss = standard_contrastive_loss(descriptors, labels, args.similarity_margin)
+            else:
+                loss = contrastive_loss(descriptors, labels, args.similarity_margin)
             scaler.scale(loss).backward()
             scaler.step(optimizer)
             scaler.update()

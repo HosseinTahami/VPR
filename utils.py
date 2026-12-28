@@ -98,6 +98,21 @@ def contrastive_loss(descriptors, labels, margin=0.5, epsilon=0.1):
     total_loss = positive_loss + negative_loss
     return total_loss
 
+def standard_contrastive_loss(descriptors, labels, margin=0.5):
+    """Contrastive loss: the mean over the pairs that still have an error"""
+    descriptors = F.normalize(descriptors.float(), dim=1)
+    sim = descriptors @ descriptors.T
+    same = labels[:, None] == labels[None, :]
+    itself = torch.eye(len(labels), dtype=torch.bool, device=labels.device)
+
+    positive_loss = 1 - sim[same & ~itself]
+    negative_loss = sim[~same] - margin
+    negative_loss = negative_loss[negative_loss > 0]
+
+    if len(negative_loss) == 0:
+        return positive_loss.mean()
+    return positive_loss.mean() + negative_loss.mean()
+
 
 def save_checkpoint(path, model, optimizer, scaler, epoch, best_recall, args):
     path.parent.mkdir(parents=True, exist_ok=True)

@@ -41,6 +41,10 @@ for name in ["netvlad", "salad"]:
     gallery_pca_applied = pca.transform(gallery.numpy())
     queries_pca_applied = pca.transform(queries.numpy())
 
+    learned = np.load(f"artifacts/descriptors/{name}/whitening.npy")
+    gallery_learned = gallery_pca_applied @ learned
+    queries_learned = queries_pca_applied @ learned
+
     for size in [128, 256, 512, 1024, 2048, 4096]:
         results = []
         for whitening in [False, True]:
@@ -54,4 +58,10 @@ for name in ["netvlad", "salad"]:
             )
             
             results.append(validation_r1(small_gallery, small_queries))
-        print(f"{name}, {size} numbers: PCA {results[0]:.2f}, with whitening {results[1]:.2f}")
+
+        small_gallery = make_smaller(gallery_learned, pca, size)
+        small_queries = make_smaller(queries_learned, pca, size)
+        results.append(validation_r1(small_gallery, small_queries))
+
+        print(f"{name}, {size} numbers: PCA {results[0]:.2f}, "
+              f"with whitening {results[1]:.2f}, learned whitening {results[2]:.2f}")

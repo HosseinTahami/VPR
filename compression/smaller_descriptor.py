@@ -1,4 +1,8 @@
 import joblib
+import json
+from pathlib import Path
+
+
 import numpy as np
 import torch
 import torch.nn.functional as F
@@ -32,11 +36,19 @@ def make_smaller(descriptors, pca, size, whitening=False):
     return F.normalize(torch.from_numpy(small), dim=1)
 
 
+all_results = {}
+
 for name in ["netvlad", "salad"]:
     pca = joblib.load(f"artifacts/descriptors/{name}/pca.joblib")
     gallery = load(name, "val_gallery")
     queries = load(name, "val_queries")
-    print(f"{name}, original: {validation_r1(gallery, queries):.2f}")
+
+    original = validation_r1(gallery, queries)
+    print(f"{name}, original: {original:.2f}")
+
+    all_results[name] = {
+        "original": original, "PCA": {}, "PCA with whitening": {}, "learned whitening": {}
+    }
 
     gallery_pca_applied = pca.transform(gallery.numpy())
     queries_pca_applied = pca.transform(queries.numpy())
@@ -63,5 +75,11 @@ for name in ["netvlad", "salad"]:
         small_queries = make_smaller(queries_learned, pca, size)
         results.append(validation_r1(small_gallery, small_queries))
 
+        all_results[name]["PCA"][size] = results[0]
+        all_results[name]["PCA with whitening"][size] = results[1]
+        all_results[name]["learned whitening"][size] = results[2]
+
         print(f"{name}, {size} numbers: PCA {results[0]:.2f}, "
               f"with whitening {results[1]:.2f}, learned whitening {results[2]:.2f}")
+
+Path("results/smaller_validation.json").write_text(json.dumps(all_results, indent=2))

@@ -137,7 +137,6 @@ def train(args, device):
     )
 
     model = ResNetDescriptor(
-        # "gem",
         aggregation=args.aggregation,
         pretrained=args.resume is None,
         backbone_training=args.backbone_training,
@@ -147,12 +146,6 @@ def train(args, device):
     if args.aggregation == "netvlad" and args.resume is None:
         kmeans_init_netvlad(model, places, training_ids, device, args)
 
-    # optimizer = torch.optim.SGD(
-    #     (parameter for parameter in model.parameters() if parameter.requires_grad),
-    #     lr=args.learning_rate,
-    #     momentum=0.9,
-    #     weight_decay=args.weight_decay,
-    # )
 
     aggregator_learning_rate = args.aggregator_learning_rate
     if aggregator_learning_rate is None:
@@ -249,9 +242,6 @@ def train(args, device):
     best_epoch = previous_history.get("best_epoch", start_epoch - 1)
     for epoch in range(start_epoch, args.epochs + 1):
         model.train()
-        for module in model.modules():
-            if isinstance(module, torch.nn.modules.batchnorm._BatchNorm):
-                module.eval()
         loss_total, steps = 0.0, 0
         
         progress = tqdm(islice(training_loader, args.steps_per_epoch),

@@ -29,7 +29,6 @@ class ResNetDescriptor(torch.nn.Module):
     ):
         super().__init__()
         
-        # if backbone_training not in {"frozen", "full"}:
         if backbone_training not in self.FINETUNE:
             raise ValueError(f"Unsupported backbone training mode: {backbone_training}")
         
@@ -81,8 +80,6 @@ class ResNetDescriptor(torch.nn.Module):
             self.output_dim = 64 * 128 + 256
 
 
-        # for parameter in self.backbone.parameters():
-        #     parameter.requires_grad_(backbone_training == "full")
         for block_name, block in self.backbone.named_children():
             trainable = block_name in self.FINETUNE[backbone_training]
             for parameter in block.parameters():

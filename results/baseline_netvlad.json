@@ -3,9 +3,9 @@
     "SF-XS": {
       "test": {
         "R@1": 9.9,
-        "R@5": 20.4,
-        "R@10": 24.8,
-        "R@20": 30.8,
+        "R@5": 19.3,
+        "R@10": 24.6,
+        "R@20": 30.4,
         "queries": 1000,
         "queries_without_positives": 34,
         "positive_distance_threshold_m": 25.0
@@ -13,10 +13,10 @@
     },
     "Tokyo-XS": {
       "test": {
-        "R@1": 25.71,
-        "R@5": 43.17,
-        "R@10": 54.6,
-        "R@20": 63.81,
+        "R@1": 16.83,
+        "R@5": 41.27,
+        "R@10": 52.38,
+        "R@20": 61.59,
         "queries": 315,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
@@ -24,46 +24,46 @@
     },
     "SVOX": {
       "snow": {
-        "R@1": 2.87,
-        "R@5": 6.67,
-        "R@10": 11.38,
-        "R@20": 16.55,
+        "R@1": 3.91,
+        "R@5": 10.8,
+        "R@10": 17.13,
+        "R@20": 26.09,
         "queries": 870,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "rain": {
-        "R@1": 1.92,
-        "R@5": 7.15,
-        "R@10": 13.98,
-        "R@20": 20.7,
+        "R@1": 3.63,
+        "R@5": 9.71,
+        "R@10": 15.47,
+        "R@20": 24.23,
         "queries": 937,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "sun": {
-        "R@1": 1.41,
-        "R@5": 4.92,
-        "R@10": 8.43,
-        "R@20": 13.11,
+        "R@1": 2.34,
+        "R@5": 9.37,
+        "R@10": 14.4,
+        "R@20": 20.96,
         "queries": 854,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "night": {
-        "R@1": 0.12,
-        "R@5": 0.12,
-        "R@10": 0.97,
-        "R@20": 3.52,
+        "R@1": 0.73,
+        "R@5": 2.67,
+        "R@10": 4.25,
+        "R@20": 6.8,
         "queries": 823,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "overcast": {
-        "R@1": 4.24,
-        "R@5": 9.29,
-        "R@10": 14.56,
-        "R@20": 22.94,
+        "R@1": 7.0,
+        "R@5": 18.46,
+        "R@10": 24.31,
+        "R@20": 33.72,
         "queries": 872,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
@@ -73,10 +73,10 @@
   "GSV-XS resnet18 + netvlad (conv3,conv4 backbone)": {
     "SF-XS": {
       "test": {
-        "R@1": 22.9,
-        "R@5": 37.1,
-        "R@10": 41.7,
-        "R@20": 48.0,
+        "R@1": 24.5,
+        "R@5": 38.5,
+        "R@10": 44.8,
+        "R@20": 51.0,
         "queries": 1000,
         "queries_without_positives": 34,
         "positive_distance_threshold_m": 25.0
@@ -84,10 +84,10 @@
     },
     "Tokyo-XS": {
       "test": {
-        "R@1": 34.92,
-        "R@5": 48.89,
-        "R@10": 52.7,
-        "R@20": 58.41,
+        "R@1": 44.76,
+        "R@5": 60.32,
+        "R@10": 64.76,
+        "R@20": 70.79,
         "queries": 315,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
@@ -95,46 +95,46 @@
     },
     "SVOX": {
       "snow": {
-        "R@1": 21.03,
-        "R@5": 36.32,
-        "R@10": 43.45,
-        "R@20": 51.03,
+        "R@1": 32.53,
+        "R@5": 51.61,
+        "R@10": 60.57,
+        "R@20": 67.82,
         "queries": 870,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "rain": {
-        "R@1": 18.36,
-        "R@5": 35.33,
-        "R@10": 43.86,
-        "R@20": 53.26,
+        "R@1": 30.42,
+        "R@5": 49.84,
+        "R@10": 58.06,
+        "R@20": 68.09,
         "queries": 937,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "sun": {
-        "R@1": 9.37,
-        "R@5": 21.08,
-        "R@10": 29.39,
-        "R@20": 37.94,
+        "R@1": 18.38,
+        "R@5": 34.43,
+        "R@10": 42.27,
+        "R@20": 53.86,
         "queries": 854,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "night": {
-        "R@1": 0.0,
-        "R@5": 1.58,
-        "R@10": 2.79,
-        "R@20": 6.2,
+        "R@1": 1.58,
+        "R@5": 6.2,
+        "R@10": 11.18,
+        "R@20": 17.5,
         "queries": 823,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0
       },
       "overcast": {
-        "R@1": 32.11,
-        "R@5": 47.82,
-        "R@10": 55.85,
-        "R@20": 64.56,
+        "R@1": 43.81,
+        "R@5": 62.84,
+        "R@10": 70.41,
+        "R@20": 77.29,
         "queries": 872,
         "queries_without_positives": 0,
         "positive_distance_threshold_m": 25.0

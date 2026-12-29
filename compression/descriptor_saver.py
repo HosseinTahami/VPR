@@ -48,8 +48,8 @@ for set_name, database_folder, query_sets in benchmark_sets(Path("data")):
 
 
 MODELS = {
-    "netvlad": "baseline_netvlad",
-    "salad": "baseline_salad_adamw"
+    "netvlad": "final_netvlad",
+    "salad": "final_salad"
 }
 
 device = torch.device("cuda")

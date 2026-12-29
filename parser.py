@@ -17,11 +17,7 @@ def parse_args(argv=None):
     parser.add_argument("--train-dir", type=Path, default=Path("data/gsv_xs/train"))
     parser.add_argument("--checkpoint", type=Path, help="trained checkpoint to evaluate")
     parser.add_argument("--resume", type=Path, help="checkpoint to resume training from")
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=Path("artifacts/resnet50_gem"),
-    )
+    parser.add_argument("--output-dir",type=Path,default=Path("artifacts/runs"))
     parser.add_argument("--positive-dist-threshold", type=float, default=25.0)
     parser.add_argument("--eval-batch-size", type=int, default=64)
     parser.add_argument("--num-workers", type=int, default=8)

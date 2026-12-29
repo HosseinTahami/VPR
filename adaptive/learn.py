@@ -11,7 +11,7 @@ from adaptive.check import compare, device, load_model, places, training_ids
 from adaptive.layer import mixed_layers, set_amounts
 from adaptive.conditions import CHANGES
 from datasets.transforms import make_transform
-from utils import standard_contrastive_loss
+from utils import contrastive_loss
 
 STEPS, PLACES_PER_BATCH, PHOTOS_PER_PLACE = 500, 16, 4
 
@@ -59,7 +59,7 @@ def learn(folder):
         images, labels = images.flatten(0, 1).to(device), labels.flatten().to(device)
         with torch.autocast(device.type, dtype=torch.float16, enabled=device.type == "cuda"):
             descriptors = model(images)
-        loss = standard_contrastive_loss(descriptors, labels, margin)
+        loss = contrastive_loss(descriptors, labels, margin)
         optimizer.zero_grad()
         scaler.scale(loss).backward()
         scaler.step(optimizer)

@@ -31,7 +31,6 @@ def parse_args(argv=None):
     parser.add_argument("--learning-rate", type=float, default=1e-4, help="Learning Rate of the Backbone")
     parser.add_argument("--aggregator-learning-rate", type=float, default=None, help="Learning Rate of the Aggregator")
     parser.add_argument("--optimizer", choices=("sgd", "adamw"), default="sgd")
-    parser.add_argument("--loss", choices=("miner", "standard"), default="miner")
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument(
         "--backbone-training",

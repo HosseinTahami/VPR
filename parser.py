@@ -5,12 +5,13 @@ from pathlib import Path
 
 
 def parse_args(argv=None):
+
     parser = argparse.ArgumentParser(
         description="Train or evaluate visual place recognition models.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument("--mode", choices=("evaluate", "train"), required=True)
-    # parser.add_argument("--backbone", choices=("resnet18", "resnet50"), default="resnet50")
     parser.add_argument("--backbone", choices=("resnet18", "resnet50"), default="resnet18")
     parser.add_argument("--aggregation", choices=("gem", "avg", "salad", "netvlad"), default="gem")
     parser.add_argument("--data-root", type=Path, default=Path("data"))
@@ -36,7 +37,7 @@ def parse_args(argv=None):
         "--backbone-training",
         choices=("frozen", "full", "conv4", "conv3,conv4"),
         default="full",
-        help="freeze the backbone or fine-tune all its parameters",
+        help="ResNet blocks which we train and others stay frozen",
     )
     parser.add_argument(
         "--similarity-margin",

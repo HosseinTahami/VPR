@@ -25,7 +25,7 @@ def parse_args(argv=None):
     parser.add_argument("--positive-dist-threshold", type=float, default=25.0)
     parser.add_argument("--eval-batch-size", type=int, default=64)
     parser.add_argument("--num-workers", type=int, default=8)
-    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--steps-per-epoch", type=int, default=1000)
     parser.add_argument("--batch-size", type=int, default=32, help="places per training batch")
     parser.add_argument("--images-per-place", type=int, default=4)

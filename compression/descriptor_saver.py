@@ -9,7 +9,6 @@ from models import ResNetDescriptor
 
 from datasets.train_dataset import group_gsv_images
 from datasets.test_dataset import benchmark_sets
-from datasets.train_dataset import group_gsv_images
 from datasets.transforms import list_images
 
 places = group_gsv_images(

@@ -11,7 +11,6 @@ requires-python = ">=3.10,<3.14"
 dependencies = [
     "gdown>=5.2,<6",
     "joblib>=1.2",
-    "matplotlib>=3.7",
     "numpy>=1.24",
     "Pillow>=9.5",
     "scikit-learn>=1.5",
@@ -25,8 +24,8 @@ dependencies = [
 vpr-project = "main:main"
 
 [tool.setuptools]
-py-modules = ["data_audit", "download_datasets", "evaluation", "main", "parser", "training", "utils"]
+py-modules = ["download_datasets", "evaluation", "main", "parser", "training", "utils"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["adaptive*", "compression*", "datasets*", "models*", "tools*"]
+include = ["adaptive*", "compression*", "datasets*", "models*"]

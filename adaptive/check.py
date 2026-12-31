@@ -95,4 +95,4 @@ if __name__ == "__main__":
     for folder in sys.argv[1:]:
         model, _ = load_model(folder)
         print(f"\n{folder}")
-        compare(model, {f"{percent}%": [percent / 100] * 15 for percent in (0, 10, 20, 30)})
+        compare(model, {f"{percent}%": [percent / 100] * 15 for percent in (0, 10, 20, 30, 40, 50)})

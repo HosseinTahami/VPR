@@ -203,3 +203,9 @@ python -m adaptive.final_test
 python -m adaptive.seed_test final_salad weather_plain weather_mix weather_plain_43 \
   weather_mix_43 weather_mix2_42 weather_mix2_43               
 ```
+
+
+## Colab
+
+Open [`Colab_examples.ipynb`](./Colab_examples.ipynb) in Google Colab, choose a GPU in **Runtime → Change runtime type**, and run the cells in order. The trained models will be saved in your Google Drive.
+
